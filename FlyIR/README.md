@@ -33,7 +33,7 @@ R81 GND		| 	 Micro GND 	    | Common Ground
 R81 SBUS	| 10 kΩ resistor → NPN Base | Current-limits the base  
 NPN Emitter	|  	 Micro GND 	    | Ground reference  
 NPN Collector	| 	Micro Pin 0 (RX)    | Inverted SBUS into Serial1  
-10 kΩ Pull-Up	| NPN Collector ↔ Micro 5V  | Pulls RX high when idle  ```
+10 kΩ Pull-Up	| NPN Collector ↔ Micro 5V  | Pulls RX high when idle```  
   
   
   
@@ -47,7 +47,7 @@ Micro Pin 9	|  220 Ω resistor → MOSFET Gate  | Protects the output pin
 MOSFET Drain	| IR LED Cathode (–) / Array (–) | Low-side switch  
 MOSFET Source	|        Micro GND       	 | Common ground  
 NPN Collector	|     	Micro Pin 0 (RX)         | Inverted SBUS into Serial1  
-10 kΩ Pull-Up	|    NPN Collector ↔ Micro 5V    | Pulls RX high when idle  ```
+10 kΩ Pull-Up	|    NPN Collector ↔ Micro 5V    | Pulls RX high when idle```  
   
   
 C. Test-harness for 5v emitter:  
@@ -65,7 +65,7 @@ The 12v array provides an IR flood from 12 separate IR emitters which improves l
 12V Barrel Jack (–)	| Cap (–) AND MOSFET Source / Micro GND | Must share ground with the Micro
 220–470 µF Cap		| 	Across 12V (+) and GND (–)	| Buffers the 38 kHz current pulses (observe polarity)
 Each String (×3)	| 		See Appendix A		| 4 LEDs in series per string
-All 3 String Ends	| 	Tied together → MOSFET Drain	| Switched to ground by the IRLZ44N  ```
+All 3 String Ends	| 	Tied together → MOSFET Drain	| Switched to ground by the IRLZ44N```  
   
   
 Appendix A: 47 Ω resistor → LED 1 (+) → (–) → LED 2 (+) → (–) → LED 3 (+) → (–) → LED 4 (+) → (–)
