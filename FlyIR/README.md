@@ -1,58 +1,58 @@
 Receiver 
 ---
-[ ] 1x Radiomaster R81 V2 receiver
+[ ] 1x Radiomaster R81 V2 receiver  
 
 
-Relay and standard 5v emitter
----
-[ ] 1x Arduino Micro
-[ ] 3x 10 kΩ resistors (1/4W minimum)
-[ ] 1x 220 Ω resistor (1/4W minimum)
-[ ] 1x 47 Ω resistor (1/2W minimum)
-[ ] 3x 940nm IR Emitter LEDs
-[ ] 1x 2N2222A (or 2N3904) NPN transistor
-[ ] 1x IRLZ44N N-channel MOSFET
+Relay and standard 5v emitter  
+---  
+[ ] 1x Arduino Micro  
+[ ] 3x 10 kΩ resistors (1/4W minimum)  
+[ ] 1x 220 Ω resistor (1/4W minimum)  
+[ ] 1x 47 Ω resistor (1/2W minimum)  
+[ ] 3x 940nm IR Emitter LEDs  
+[ ] 1x 2N2222A (or 2N3904) NPN transistor  
+[ ] 1x IRLZ44N N-channel MOSFET  
+  
+  
+Optional: Upgrade 12v multi-diode IR array  
+---  
+[ ] 3x 47 Ω resistors (1W minimum)  
+[ ] 1x 220 µF – 470 µF electrolytic capacitor  
+[ ] 12x 5mm 940nm IR Emitter LEDs  
+[ ] 12V DC power source  
+  
+  
 
-
-Optional: Upgrade 12v multi-diode IR array
----
-[ ] 3x 47 Ω resistors (1W minimum)
-[ ] 1x 220 µF – 470 µF electrolytic capacitor
-[ ] 12x 5mm 940nm IR Emitter LEDs
-[ ] 12V DC power source 
-
-
-
-A. RadioMaster R81 SBUS Inverter (2N2222A or 2N3904)
-This inverts the R81's SBUS stream into standard 5V UART logic for the Micro's hardware Serial1 RX pin.
-
-Component / Pin	| 	 Connects To 	    | Notes
-----------------------------------------------------
-R81 5V (VCC)	|  	 Micro 5V   	    | Powers the receiver
-R81 GND		| 	 Micro GND 	    | Common Ground
-R81 SBUS	| 10 kΩ resistor → NPN Base | Current-limits the base
-NPN Emitter	|  	 Micro GND 	    | Ground reference
-NPN Collector	| 	Micro Pin 0 (RX)    | Inverted SBUS into Serial1
-10 kΩ Pull-Up	| NPN Collector ↔ Micro 5V  | Pulls RX high when idle
-
-
-
-B. MOSFET Driver (IRLZ44N on Pin 9)
-Pin 9 (OC1A) is tied to hardware Timer1 for the 38 kHz carrier.
-
-Component / Pin	| 	 Connects To 	         | Notes
-----------------------------------------------------
-Micro Pin 9	|  220 Ω resistor → MOSFET Gate  | Protects the output pin
-10 kΩ Pull-Down |     MOSFET Gate ↔ Micro GND    | Keeps the array off during boot/reset
-MOSFET Drain	| IR LED Cathode (–) / Array (–) | Low-side switch
-MOSFET Source	|        Micro GND       	 | Common ground
-NPN Collector	|     	Micro Pin 0 (RX)         | Inverted SBUS into Serial1
-10 kΩ Pull-Up	|    NPN Collector ↔ Micro 5V    | Pulls RX high when idle
-
-
-C. Test-harness for 5v emitter:
-Wire these components and attach to the relay as indicated in the scchematic diagram
-Micro 5V → 47 Ω resistor → LED 1 Anode (+) → LED 1 Cathode (–) → LED 2 Anode (+) → LED 2 Cathode (–) → MOSFET Drain
+A. RadioMaster R81 SBUS Inverter (2N2222A or 2N3904)  
+This inverts the R81's SBUS stream into standard 5V UART logic for the Micro's hardware Serial1 RX pin.  
+  
+Component / Pin	| 	 Connects To 	    | Notes  
+----------------------------------------------------  
+R81 5V (VCC)	|  	 Micro 5V   	    | Powers the receiver  
+R81 GND		| 	 Micro GND 	    | Common Ground  
+R81 SBUS	| 10 kΩ resistor → NPN Base | Current-limits the base  
+NPN Emitter	|  	 Micro GND 	    | Ground reference  
+NPN Collector	| 	Micro Pin 0 (RX)    | Inverted SBUS into Serial1  
+10 kΩ Pull-Up	| NPN Collector ↔ Micro 5V  | Pulls RX high when idle  
+  
+  
+  
+B. MOSFET Driver (IRLZ44N on Pin 9)  
+Pin 9 (OC1A) is tied to hardware Timer1 for the 38 kHz carrier.  
+  
+Component / Pin	| 	 Connects To 	         | Notes  
+----------------------------------------------------  
+Micro Pin 9	|  220 Ω resistor → MOSFET Gate  | Protects the output pin  
+10 kΩ Pull-Down |     MOSFET Gate ↔ Micro GND    | Keeps the array off during boot/reset  
+MOSFET Drain	| IR LED Cathode (–) / Array (–) | Low-side switch  
+MOSFET Source	|        Micro GND       	 | Common ground  
+NPN Collector	|     	Micro Pin 0 (RX)         | Inverted SBUS into Serial1  
+10 kΩ Pull-Up	|    NPN Collector ↔ Micro 5V    | Pulls RX high when idle  
+  
+  
+C. Test-harness for 5v emitter:  
+Wire these components and attach to the relay as indicated in the scchematic diagram  
+Micro 5V → 47 Ω resistor → LED 1 Anode (+) → LED 1 Cathode (–) → LED 2 Anode (+) → LED 2 Cathode (–) → MOSFET Drain  
 
 
 D. Optional: 12V IR Array Layout (12-LED Flood)
