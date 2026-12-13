@@ -1,3 +1,5 @@
+FlyIR enables you to fly an IR receiver equipped S107G RC helicopter with a nicer ELRS or S-FHSS equipped radio.  The build example below uses the R81 S-FHSS receiver from Radiomaster, but any SBUS compatible receiver can be substituted in its place to use a protocol compatible with your transmitter.
+
 Receiver 
 ---
 [ ] 1x Radiomaster R81 V2 receiver  
