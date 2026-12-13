@@ -26,7 +26,8 @@ Optional: Upgrade 12v multi-diode IR array
 [ ] 12V DC power source  
   
   
-
+Build Description & Pinouts 
+---
 A. RadioMaster R81 SBUS Inverter (2N2222A or 2N3904)  
 This inverts the R81's SBUS stream into standard 5V UART logic for the Micro's hardware Serial1 RX pin.  
   
