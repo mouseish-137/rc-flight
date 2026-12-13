@@ -61,7 +61,7 @@ Wire these components and attach to the relay as indicated in the scchematic dia
 Micro 5V → 47 Ω resistor → LED 1 Anode (+) → LED 1 Cathode (–) → LED 2 Anode (+) → LED 2 Cathode (–) → MOSFET Drain  
 
 
-D. Optional: 12V IR Array Layout (12-LED Flood)
+D. Optional: 12V IR Array Layout (12-LED Flood)  
 The 12v array provides an IR flood from 12 separate IR emitters which improves lock on the model as it flies around a room with line-of-sight obstacles.  Once built, disconnect the 5v test LEDs from the MOSFET Drain and wire the 12V array as 3 parallel strings of 4 LEDs in series.
 
 
