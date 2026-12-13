@@ -26,28 +26,28 @@ Optional: Upgrade 12v multi-diode IR array
 A. RadioMaster R81 SBUS Inverter (2N2222A or 2N3904)  
 This inverts the R81's SBUS stream into standard 5V UART logic for the Micro's hardware Serial1 RX pin.  
   
-Component / Pin	| 	 Connects To 	    | Notes  
+```Component / Pin	| 	 Connects To 	    | Notes  
 ----------------------------------------------------  
 R81 5V (VCC)	|  	 Micro 5V   	    | Powers the receiver  
 R81 GND		| 	 Micro GND 	    | Common Ground  
 R81 SBUS	| 10 kΩ resistor → NPN Base | Current-limits the base  
 NPN Emitter	|  	 Micro GND 	    | Ground reference  
 NPN Collector	| 	Micro Pin 0 (RX)    | Inverted SBUS into Serial1  
-10 kΩ Pull-Up	| NPN Collector ↔ Micro 5V  | Pulls RX high when idle  
+10 kΩ Pull-Up	| NPN Collector ↔ Micro 5V  | Pulls RX high when idle  ```
   
   
   
 B. MOSFET Driver (IRLZ44N on Pin 9)  
 Pin 9 (OC1A) is tied to hardware Timer1 for the 38 kHz carrier.  
   
-Component / Pin	| 	 Connects To 	         | Notes  
+```Component / Pin	| 	 Connects To 	         | Notes  
 ----------------------------------------------------  
 Micro Pin 9	|  220 Ω resistor → MOSFET Gate  | Protects the output pin  
 10 kΩ Pull-Down |     MOSFET Gate ↔ Micro GND    | Keeps the array off during boot/reset  
 MOSFET Drain	| IR LED Cathode (–) / Array (–) | Low-side switch  
 MOSFET Source	|        Micro GND       	 | Common ground  
 NPN Collector	|     	Micro Pin 0 (RX)         | Inverted SBUS into Serial1  
-10 kΩ Pull-Up	|    NPN Collector ↔ Micro 5V    | Pulls RX high when idle  
+10 kΩ Pull-Up	|    NPN Collector ↔ Micro 5V    | Pulls RX high when idle  ```
   
   
 C. Test-harness for 5v emitter:  
@@ -59,13 +59,13 @@ D. Optional: 12V IR Array Layout (12-LED Flood)
 The 12v array provides an IR flood from 12 separate IR emitters which improves lock on the model as it flies around a room with line-of-sight obstacles.  Once built, disconnect the 5v test LEDs from the MOSFET Drain and wire the 12V array as 3 parallel strings of 4 LEDs in series.
 
 
-Connection Point	| 		 Connects To 	        | Notes
+```Connection Point	| 		 Connects To 	        | Notes
 -------------------------------------------------------------------------------------
 12V Barrel Jack (+)	| Cap (+) AND all three 47 Ω resistors  | 12V supply rail
 12V Barrel Jack (–)	| Cap (–) AND MOSFET Source / Micro GND | Must share ground with the Micro
 220–470 µF Cap		| 	Across 12V (+) and GND (–)	| Buffers the 38 kHz current pulses (observe polarity)
 Each String (×3)	| 		See Appendix A		| 4 LEDs in series per string
-All 3 String Ends	| 	Tied together → MOSFET Drain	| Switched to ground by the IRLZ44N
-
-
+All 3 String Ends	| 	Tied together → MOSFET Drain	| Switched to ground by the IRLZ44N  ```
+  
+  
 Appendix A: 47 Ω resistor → LED 1 (+) → (–) → LED 2 (+) → (–) → LED 3 (+) → (–) → LED 4 (+) → (–)
