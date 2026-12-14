@@ -30,7 +30,7 @@ Optional: Upgrade 12v multi-diode IR array
 Build Description & Pinouts 
 ---
 A. SBUS Inverter (2N2222A or 2N3904)  
-This inverts the selected receiver's SBUS stream into standard 5V UART logic for the Micro's hardware Serial1 RX pin.  
+This inverts the selected receiver's SBUS stream into standard 5V UART logic for the Micro's hardware Serial1 RX pin.  If your receiver offers Inverted SBUS output, enable it and skip this portion of the circuit.  For inverted SBUS use, feed your receiver's output pin directly into the receiver pin of the Arduino Micro.
   
 ```Component / Pin	| 	 Connects To 	    | Notes  
 ----------------------------------------------------  
