@@ -4,8 +4,8 @@ FlyIR enables you to fly an IR receiver equipped S107G RC helicopter with a nice
 
 Receiver option (select one)
 ---
-[ ] 1x Radiomaster R81 V2 receiver  (S-FHSS)
-[ ] 1x STARTRC CR8 receiver (ELRS)
+[ ] 1x Radiomaster R81 V2 (S-FHSS)  
+[ ] 1x STARTRC CR8 (ELRS)
 
 
 Relay and standard 5v emitter  
