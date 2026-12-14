@@ -2,9 +2,10 @@
 
 FlyIR enables you to fly an IR receiver equipped S107G RC helicopter with a nicer ELRS or S-FHSS equipped radio.  The build example below uses the R81 S-FHSS receiver from Radiomaster, but any SBUS compatible receiver can be substituted in its place to use a protocol compatible with your transmitter.
 
-Receiver 
+Receiver option (select one)
 ---
-[ ] 1x Radiomaster R81 V2 receiver  
+[ ] 1x Radiomaster R81 V2 receiver  (S-FHSS)
+[ ] 1x STARTRC CR8 receiver (ELRS)
 
 
 Relay and standard 5v emitter  
@@ -28,14 +29,14 @@ Optional: Upgrade 12v multi-diode IR array
   
 Build Description & Pinouts 
 ---
-A. RadioMaster R81 SBUS Inverter (2N2222A or 2N3904)  
-This inverts the R81's SBUS stream into standard 5V UART logic for the Micro's hardware Serial1 RX pin.  
+A. SBUS Inverter (2N2222A or 2N3904)  
+This inverts the selected receiver's SBUS stream into standard 5V UART logic for the Micro's hardware Serial1 RX pin.  
   
 ```Component / Pin	| 	 Connects To 	    | Notes  
 ----------------------------------------------------  
 R81 5V (VCC)	|  	 Micro 5V   	    | Powers the receiver  
-R81 GND		| 	 Micro GND 	    | Common Ground  
-R81 SBUS	| 10 kΩ resistor → NPN Base | Current-limits the base  
+RX GND   | 	 Micro GND 	    | Common Ground  
+RX SBUS 	| 10 kΩ resistor → NPN Base | Current-limits the base  
 NPN Emitter	|  	 Micro GND 	    | Ground reference  
 NPN Collector	| 	Micro Pin 0 (RX)    | Inverted SBUS into Serial1  
 10 kΩ Pull-Up	| NPN Collector ↔ Micro 5V  | Pulls RX high when idle
