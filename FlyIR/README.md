@@ -1,6 +1,6 @@
 ![Implementation Example](design.jpeg)
 
-FlyIR enables you to fly an IR receiver equipped S107G RC helicopter with a nicer ELRS or S-FHSS equipped radio.  The build example below uses the R81 S-FHSS receiver from Radiomaster, but any SBUS compatible receiver can be substituted in its place to use a protocol compatible with your transmitter.
+FlyIR enables you to fly an IR receiver equipped S107G RC helicopter with a nicer ELRS or S-FHSS equipped radio.  The build example below uses the R81 S-FHSS receiver from Radiomaster, but any SBUS or Inverted SBUS compatible receiver can be substituted in its place to use a protocol compatible with your transmitter.
 
 Receiver option (select one)
 ---
@@ -30,7 +30,7 @@ Optional: Upgrade 12v multi-diode IR array
 Build Description & Pinouts 
 ---
 A. SBUS Inverter (2N2222A or 2N3904)  
-This inverts the selected receiver's SBUS stream into standard 5V UART logic for the Micro's hardware Serial1 RX pin.  If your receiver offers Inverted SBUS output, enable it and skip this portion of the circuit.  For inverted SBUS use, feed your receiver's output pin directly into the receiver pin of the Arduino Micro.
+This inverts the selected receiver's SBUS stream into standard 5V UART logic for the Micro's hardware Serial1 RX pin.  If your receiver offers Inverted SBUS output, enable it and skip this portion of the circuit.  For inverted SBUS use, feed your receiver's output pin directly into the receiver pin of the Arduino Micro.  The schematics directory of this repository includes a schematic for each protocol including the necessary inverter circuit for standard SBUS use cases.
   
 ```Component / Pin	| 	 Connects To 	    | Notes  
 ----------------------------------------------------  
