@@ -2,21 +2,20 @@
 // SBUS (ELRS / S-FHSS) to Syma S107G 38 kHz IR Relay — Arduino Micro (ATmega32U4)
 // Mode 2 (AETR) Mapping | Direct CR8 Inverted SBUS -> Pin 0 (RX / Serial1)
 //
-// Safety & Timing Fixes Included:
+// Production Baseline + SBUS Stream Hardening:
 //   1. Strict 7-bit clamping (0..127) to prevent ELRS yaw overflow/wrap
 //   2. ~5% throttle cutoff deadband (mapped <= 6 forced to hard 0)
-//   3. Zero-throttle IR mute: sends 3 hard-zero stop packets on drop to 0% or
-//      failsafe, then holds IR carrier OFF so bit-slip cannot spin rotors
-//   4. Interrupt-shielded IR bursts (noInterrupts/interrupts) to prevent USB
-//      and Serial1 ISR jitter from stretching 320 us / 300 us / 660 us pulses
-//   5. Full Serial1 buffer drain each loop to eliminate stale-frame pitch lag
-//   6. Widened bit-'1' off-gap (660 us vs 300 us) for close-range IR AGC margin
+//   3. Zero-throttle IR mute: 3 hard-zero stop packets on drop to 0% or failsafe
+//   4. Interrupt-shielded IR bursts (320 us / 300 us / 660 us) + post-burst
+//      Serial1 flush to discard overrun bytes from the ~12 ms blackout
+//   5. 2.5 ms SBUS inter-frame idle-gap sync to prevent mid-payload 0x0F lockups
+//   6. Channel bounds sanity check (100..1950) & debounced failsafe (4 frames / 500 ms)
 // ============================================================================
 
 #include <Arduino.h>
 
 // -------------------- USER CONFIGURATION --------------------
-#define DEBUG_SERIAL        false   // Set to false after QA for normal flight
+#define DEBUG_SERIAL        false  // Set to true for bench QA, false for flight
 #define CHANNEL_B           false  // false = Syma Channel A, true = Syma Channel B
 
 // Channel inversion toggles (flip to true if an axis moves backward)
@@ -27,10 +26,15 @@
 const int SBUS_MIN          = 172;
 const int SBUS_MAX          = 1811;
 
+// Plausible raw 11-bit bounds for sanity-checking unpacked channels
+const uint16_t SBUS_SANITY_MIN = 100;
+const uint16_t SBUS_SANITY_MAX = 1950;
+
 // Safety thresholds
-const uint8_t THR_DEADBAND  = 6;     // ~5% of 127; values <= 6 force hard 0 throttle
-const uint8_t STOP_PACKETS  = 3;     // Number of THR:0 packets sent before muting IR
-const unsigned long FAILSAFE_TIMEOUT_MS = 250; // Cut throttle if no valid SBUS for 250 ms
+const uint8_t THR_DEADBAND          = 6;    // ~5% of 127; values <= 6 force hard 0 throttle
+const uint8_t STOP_PACKETS          = 3;    // Number of THR:0 packets sent before muting IR
+const uint8_t FAILSAFE_CONSECUTIVE  = 4;    // Consecutive RX failsafe frames required to cut throttle
+const unsigned long FAILSAFE_TIMEOUT_MS = 500; // Cut throttle if no valid SBUS for 500 ms
 
 // Hardware pins & timing
 const uint8_t IR_PIN        = 9;     // OC1A (Timer1 hardware 38 kHz carrier on PB5)
@@ -39,8 +43,9 @@ const unsigned long PACKET_INTERVAL_MS  = CHANNEL_B ? 165 : 108; // ~120ms / ~18
 
 // SBUS parser state
 uint8_t sbusBuf[25];
-uint8_t sbusIdx    = 0;
-bool    sbusSynced = false;
+uint8_t sbusIdx              = 0;
+bool    sbusSynced           = false;
+unsigned long lastSbusByteUs = 0;
 
 // Live control values (7-bit: 0..127)
 uint8_t outThr  = 0;
@@ -50,8 +55,9 @@ uint8_t outTrim = 63;
 
 unsigned long lastValidSbusMs = 0;
 unsigned long lastPacketMs    = 0;
-bool    inFailsafe      = true;
-uint8_t zeroPacketsSent = STOP_PACKETS; // Start muted on boot so rotors stay off
+bool    inFailsafe       = true;
+uint8_t failsafeCount    = 0;
+uint8_t zeroPacketsSent  = STOP_PACKETS; // Start muted on boot so rotors stay off
 
 // -------------------- 38 kHz HARDWARE CARRIER (TIMER1) --------------------
 void setupCarrier38kHz() {
@@ -83,7 +89,7 @@ void sendSymaByte(uint8_t b) {
     delayMicroseconds(320);
     carrierOff();
     if (b & (1 << i)) {
-      delayMicroseconds(660); // Bit '1' (wider margin against IR receiver pulse-stretching)
+      delayMicroseconds(660); // Bit '1'
     } else {
       delayMicroseconds(300); // Bit '0'
     }
@@ -102,7 +108,6 @@ void sendSymaPacket(uint8_t yaw, uint8_t pit, uint8_t thr, uint8_t trim) {
   }
 
   // Block USB and Serial1 interrupts during the ~12 ms IR burst
-  // so 320 us / 300 us / 660 us pulse widths cannot be stretched.
   noInterrupts();
 
   // Header: 2000 us ON, 2000 us OFF
@@ -123,18 +128,35 @@ void sendSymaPacket(uint8_t yaw, uint8_t pit, uint8_t thr, uint8_t trim) {
   carrierOff();
 
   interrupts();
+
+  // Flush any partial/corrupted SBUS bytes queued during the ~12 ms IR burst
+  while (Serial1.available() > 0) {
+    Serial1.read();
+  }
+  sbusSynced = false;
+  sbusIdx = 0;
+  lastSbusByteUs = micros();
 }
 
 // -------------------- SBUS DECODER --------------------
 void parseSbusFrame(const uint8_t *f) {
-  // Check SBUS failsafe flag (bit 3 of flags byte 23)
-  bool rxFailsafe = (f[23] & 0x08) != 0;
+  // Flags byte 23: only bits 0..3 are valid in standard SBUS (upper 4 bits must be 0)
+  if ((f[23] & 0xF0) != 0) {
+    return; // Reject misaligned/corrupted frame; hold last good values
+  }
 
+  // Check SBUS failsafe flag (bit 3) with debounce so 1 bad frame cannot drop throttle
+  bool rxFailsafe = (f[23] & 0x08) != 0;
   if (rxFailsafe) {
-    inFailsafe = true;
-    outThr = 0;
-    outYaw = 63;
-    outPit = 63;
+    if (failsafeCount < FAILSAFE_CONSECUTIVE) {
+      failsafeCount++;
+    }
+    if (failsafeCount >= FAILSAFE_CONSECUTIVE) {
+      inFailsafe = true;
+      outThr = 0;
+      outYaw = 63;
+      outPit = 63;
+    }
     return;
   }
 
@@ -143,6 +165,13 @@ void parseSbusFrame(const uint8_t *f) {
   uint16_t chPit = (((uint16_t)f[2] >> 3) | ((uint16_t)f[3] << 5)) & 0x07FF;
   uint16_t chThr = (((uint16_t)f[3] >> 6) | ((uint16_t)f[4] << 2) | ((uint16_t)f[5] << 10)) & 0x07FF;
   uint16_t chYaw = (((uint16_t)f[5] >> 1) | ((uint16_t)f[6] << 7)) & 0x07FF;
+
+  // Reject frame if any active channel is outside plausible SBUS bounds
+  if (chPit < SBUS_SANITY_MIN || chPit > SBUS_SANITY_MAX ||
+      chThr < SBUS_SANITY_MIN || chThr > SBUS_SANITY_MAX ||
+      chYaw < SBUS_SANITY_MIN || chYaw > SBUS_SANITY_MAX) {
+    return;
+  }
 
   // Map and strictly clamp to 0..127 (prevents 7-bit overflow/wrap)
   long rawThr = map((long)chThr, SBUS_MIN, SBUS_MAX, 0, 127);
@@ -158,6 +187,7 @@ void parseSbusFrame(const uint8_t *f) {
     thr = 0;
   }
 
+  failsafeCount = 0;
   outThr = thr;
   outYaw = yaw;
   outPit = pit;
@@ -168,10 +198,20 @@ void parseSbusFrame(const uint8_t *f) {
 void drainSbusBuffer() {
   // Drain all waiting bytes so we always act on the newest frame
   while (Serial1.available() > 0) {
+    unsigned long nowUs = micros();
     uint8_t b = Serial1.read();
 
+    // A >2.5 ms idle gap guarantees the next 0x0F is a genuine frame header
+    bool afterIdleGap = (nowUs - lastSbusByteUs > 2500);
+    lastSbusByteUs = nowUs;
+
+    if (afterIdleGap) {
+      sbusSynced = false;
+      sbusIdx = 0;
+    }
+
     if (!sbusSynced) {
-      if (b == 0x0F) {
+      if (afterIdleGap && b == 0x0F) {
         sbusBuf[0] = b;
         sbusIdx = 1;
         sbusSynced = true;
@@ -195,6 +235,7 @@ void setup() {
   setupCarrier38kHz();
   carrierOff();
   Serial1.begin(100000, SERIAL_8E2);
+  lastSbusByteUs = micros();
 
 #if DEBUG_SERIAL
   Serial.begin(115200);
