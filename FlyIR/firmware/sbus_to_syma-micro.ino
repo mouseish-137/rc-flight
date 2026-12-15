@@ -9,12 +9,13 @@
 //     accurate and wall-clock cadence stays locked at 120 ms (Ch A) / 180 ms (Ch B)
 //   - Retains 2.5 ms SBUS idle-gap sync, 100..1950 sanity check, 4-frame /
 //     500 ms debounced failsafe, and 1:1 direct throttle tracking
+//   - Non-blocking, rate-limited (~2 Hz) USB serial debug output
 // ============================================================================
 
 #include <Arduino.h>
 
 // -------------------- USER CONFIGURATION --------------------
-#define DEBUG_SERIAL        false  // Set true for bench QA, false for flight
+#define DEBUG_SERIAL        true   // Safe to leave true for bench/flight QA; set false to disable USB CDC
 #define CHANNEL_B           false  // false = Syma Channel A (120 ms), true = Channel B (180 ms)
 
 #define INVERT_YAW          false
@@ -226,13 +227,11 @@ void loop() {
 
   if (now - lastPacketMs >= PACKET_INTERVAL_MS) {
     lastPacketMs = now;
-    const __FlashStringHelper *irState = F("MUTE");
 
     if (outThr > 0 && !inFailsafe) {
       zeroThrStartMs = 0;
       irMuted = false;
       sendSymaPacket(outYaw, outPit, outThr, outTrim);
-      irState = F("ON  ");
     } else if (!irMuted) {
       if (zeroThrStartMs == 0) {
         zeroThrStartMs = now;
@@ -240,29 +239,28 @@ void loop() {
 
       if (now - zeroThrStartMs < IR_MUTE_DELAY_MS) {
         sendSymaPacket(inFailsafe ? 63 : outYaw, inFailsafe ? 63 : outPit, 0, outTrim);
-        irState = F("WAIT");
       } else {
         carrierOff();
         irMuted = true;
-        irState = F("MUTE");
       }
     } else {
       carrierOff();
-      irState = F("MUTE");
     }
 
 #if DEBUG_SERIAL
-    if (Serial) {
-      Serial.print(F("FS:"));
-      Serial.print(inFailsafe ? 1 : 0);
-      Serial.print(F(" IR:"));
-      Serial.print(irState);
-      Serial.print(F(" THR:"));
-      Serial.print(outThr);
-      Serial.print(F(" YAW:"));
-      Serial.print(outYaw);
-      Serial.print(F(" PIT:"));
-      Serial.println(outPit);
+    static uint8_t dbgDiv = 0;
+    if (++dbgDiv >= 4) {
+      dbgDiv = 0;
+      if (Serial && Serial.availableForWrite() >= 48) {
+        char line[48];
+        int n = snprintf(line, sizeof(line), "FS:%u IR:%s T:%u Y:%u P:%u\r\n",
+                         inFailsafe ? 1 : 0,
+                         (outThr > 0 && !inFailsafe) ? "ON" : (irMuted ? "MT" : "WT"),
+                         outThr, outYaw, outPit);
+        if (n > 0) {
+          Serial.write((const uint8_t *)line, (size_t)n);
+        }
+      }
     }
 #endif
   }
