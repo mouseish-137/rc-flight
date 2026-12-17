@@ -29,8 +29,9 @@ Optional: Upgrade 12v multi-diode IR array
   
 Build Description & Pinouts 
 ---
-A. SBUS Inverter (2N2222A or 2N3904)  
-This inverts the selected receiver's SBUS stream into standard 5V UART logic for the Micro's hardware Serial1 RX pin.  If your receiver offers Inverted SBUS output, enable it and skip this portion of the circuit.  For inverted SBUS use, feed your receiver's output pin directly into the receiver pin of the Arduino Micro.  The schematics directory of this repository includes a schematic for each protocol including the necessary inverter circuit for standard SBUS use cases.
+**A. SBUS Inverter (2N2222A or 2N3904)**  
+  
+This inverts the selected receiver's SBUS stream into standard 5V UART logic for the Micro's hardware Serial1 RX pin.  If your receiver offers Inverted SBUS output, enable it and skip this portion of the circuit.  For inverted SBUS use, feed your receiver's output pin directly into the receiver pin of the Arduino Micro.  The schematics directory of this repository includes a schematic for each protocol including the necessary inverter circuit for standard SBUS use cases.  
   
 ```Component / Pin	| 	 Connects To 	    | Notes  
 ----------------------------------------------------  
@@ -41,10 +42,9 @@ NPN Emitter	|  	 Micro GND 	    | Ground reference
 NPN Collector	| 	Micro Pin 0 (RX)    | Inverted SBUS into Serial1  
 10 kΩ Pull-Up	| NPN Collector ↔ Micro 5V  | Pulls RX high when idle
 ```    
+ 
+**B. MOSFET Driver (IRLZ44N on Pin 9)**  
   
-  
-  
-B. MOSFET Driver (IRLZ44N on Pin 9)  
 Pin 9 (OC1A) is tied to hardware Timer1 for the 38 kHz carrier.  
   
 ```Component / Pin	| 	 Connects To 	         | Notes  
@@ -58,12 +58,14 @@ NPN Collector	|     	Micro Pin 0 (RX)         | Inverted SBUS into Serial1
 ```    
   
   
-C. Test-harness for 5v emitter:  
+**C. Test-harness for 5v emitter**  
+  
 Wire these components and attach to the relay as indicated in the scchematic diagram  
 Micro 5V → 47 Ω resistor → LED 1 Anode (+) → LED 1 Cathode (–) → LED 2 Anode (+) → LED 2 Cathode (–) → MOSFET Drain  
 
 
-D. Optional: 12V IR Array Layout (12-LED Flood)  
+**D. Optional: 12V IR Array Layout (12-LED Flood)**  
+  
 The 12v array provides an IR flood from 12 separate IR emitters which improves lock on the model as it flies around a room with line-of-sight obstacles.  Once built, disconnect the 5v test LEDs from the MOSFET Drain and wire the 12V array as 3 parallel strings of 4 LEDs in series.
 
 
