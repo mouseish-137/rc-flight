@@ -60,8 +60,8 @@ NPN Collector	|     	Micro Pin 0 (RX)         | Inverted SBUS into Serial1
   
 **C. Test-harness for 5v emitter**  
   
-Wire these components and attach to the relay as indicated in the scchematic diagram  
-Micro 5V → 47 Ω resistor → LED 1 Anode (+) → LED 1 Cathode (–) → LED 2 Anode (+) → LED 2 Cathode (–) → MOSFET Drain  
+Wire 3x parallel instances of these components and attach to the relay as indicated in the scchematic diagram  
+Micro 5V → 47 Ω resistor → LED 1 Anode (+) → LED 1 Cathode (–) → MOSFET Drain  
 
 
 **D. Optional: 12V IR Array Layout (12-LED Flood)**  
